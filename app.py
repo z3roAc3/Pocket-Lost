@@ -25,7 +25,16 @@ import requests
 from fuzzywuzzy import fuzz
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity as cosine_sim_text
+import json, tempfile
 
+creds_json = os.getenv("FIREBASE_CREDENTIALS_JSON")
+if creds_json:
+    creds_dict = json.loads(creds_json)
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
+        json.dump(creds_dict, f)
+        cred = credentials.Certificate(f.name)
+else:
+    cred = credentials.Certificate("serviceAccountKey.json")
 # ------------------------------
 #  ENV & FLASK SETUP
 # ------------------------------
@@ -337,4 +346,5 @@ def compare_category():
 #  SERVER RUNNER
 # ------------------------------
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
